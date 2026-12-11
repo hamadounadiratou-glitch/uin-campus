@@ -7,10 +7,19 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_library(uincampus
     src/version.cpp
+    src/tp3.cpp
 )
+
 target_include_directories(uincampus PUBLIC include)
 
 add_executable(uin-campus-app
     app/main.cpp
 )
+
 target_link_libraries(uin-campus-app PRIVATE uincampus)
+
+add_executable(uin-campus-tp3
+    app/tp3_main.cpp
+)
+
+target_link_libraries(uin-campus-tp3 PRIVATE uincampus)
