@@ -2,60 +2,60 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
-#include <limits>
 #include <sstream>
 
 namespace uincampus {
 
-bool estJourDeCours(JourSemaine jour) {
-    return jour != JourSemaine::Samedi && jour != JourSemaine::Dimanche;
-}
-
-std::string nomJour(JourSemaine jour) {
-    switch (jour) {
-        case JourSemaine::Lundi: return "Lundi";
-        case JourSemaine::Mardi: return "Mardi";
-        case JourSemaine::Mercredi: return "Mercredi";
-        case JourSemaine::Jeudi: return "Jeudi";
-        case JourSemaine::Vendredi: return "Vendredi";
-        case JourSemaine::Samedi: return "Samedi";
-        case JourSemaine::Dimanche: return "Dimanche";
-    }
-    return "Inconnu";
-}
-
-std::string initiales(const std::string& nomComplet) {
-    std::stringstream ss(nomComplet);
-    std::string mot, resultat;
-    while (ss >> mot) {
-        if (!mot.empty()) {
-            resultat += mot[0];
-            resultat += ". ";
-        }
-    }
-    if (!resultat.empty()) resultat.pop_back();
-    return resultat;
-}
-
-int lireEntier(const std::string& invite, int min, int max) {
-    int valeur = 0;
+int lireEntier(const std::string& invite, int minVal, int maxVal) {
     while (true) {
-        std::cout << invite << " [" << min << "-" << max << "] : ";
-        if (std::cin >> valeur && valeur >= min && valeur <= max) {
-            return valeur;
-        }
-        std::cout << "Entree invalide, reessayez.\n";
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << invite;
+        std::string ligne;
+        std::getline(std::cin, ligne);
+        try {
+            int v = std::stoi(ligne);
+            if (v >= minVal && v <= maxVal) return v;
+        } catch (...) {}
+        std::cout << "Valeur invalide. Reessayez entre " << minVal << " et " << maxVal << ".\n";
+    }
+}
+
+double lireNote(const std::string& invite) {
+    while (true) {
+        std::cout << invite;
+        std::string ligne;
+        std::getline(std::cin, ligne);
+        for (char& c : ligne) if (c == ',') c = '.';
+        try {
+            double v = std::stod(ligne);
+            if (v >= 0 && v <= 20) return v;
+        } catch (...) {}
+        std::cout << "Note invalide. Entrez une note entre 0 et 20.\n";
     }
 }
 
 std::string mention(double note) {
-    if (note >= 16) return "Tres Bien";
-    if (note >= 14) return "Bien";
-    if (note >= 12) return "Assez Bien";
-    if (note >= 10) return "Passable";
-    return "Ajourne";
+    if (note < 10) return "Ajourne";
+    if (note < 12) return "Passable";
+    if (note < 14) return "Assez bien";
+    if (note < 16) return "Bien";
+    return "Tres bien";
+}
+
+bool estJourCours(int jour) {
+    return jour >= 1 && jour <= 6;
+}
+
+std::string initiales(const std::string& nomComplet) {
+    std::stringstream ss(nomComplet);
+    std::string mot, res;
+    while (ss >> mot) {
+        if (!mot.empty()) {
+            res += mot[0];
+            res += ". ";
+        }
+    }
+    if (!res.empty()) res.pop_back();
+    return res;
 }
 
 StatsUE calculerStats(const std::vector<double>& notes) {
@@ -69,10 +69,7 @@ StatsUE calculerStats(const std::vector<double>& notes) {
     double var = 0;
     for (double n : notes) var += (n - s.moyenne) * (n - s.moyenne);
     s.ecartType = std::sqrt(var / notes.size());
-    for (double n : notes) {
-        if (n >= 10) s.nbAdmis++;
-        else s.nbAjournes++;
-    }
+    for (double n : notes) if (n >= 10) s.nbAdmis++;
     s.pourcentageAdmis = 100.0 * s.nbAdmis / notes.size();
     return s;
 }

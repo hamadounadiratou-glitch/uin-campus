@@ -1,53 +1,47 @@
 #include "uincampus/tp3.hpp"
+#include <array>
+#include <iomanip>
 #include <iostream>
-#include <vector>
 
 using namespace uincampus;
 
 int main() {
-    std::cout << "=== TP3 - UIN Campus ===\n";
-    std::cout << "1. Jour de cours ?\n";
-    std::cout << "2. Initiales d'un nom\n";
-    std::cout << "3. Stats d'une UE\n";
-    std::cout << "4. Mention d'une note\n";
+    std::cout << "Nom de l'UE : ";
+    std::string ue;
+    std::getline(std::cin, ue);
 
-    int choix = lireEntier("Choix", 1, 4);
+    int nb = lireEntier("Nombre d'etudiants (1 a 200) : ", 1, 200);
 
-    if (choix == 1) {
-        std::cout << "\nJours : 1=Lundi 2=Mardi 3=Mercredi 4=Jeudi 5=Vendredi 6=Samedi 7=Dimanche\n";
-        int j = lireEntier("Jour", 1, 7);
-        JourSemaine jour = static_cast<JourSemaine>(j - 1);
-        std::cout << nomJour(jour) << " : ";
-        if (estJourDeCours(jour)) std::cout << "Jour de cours\n";
-        else std::cout << "Week-end, pas de cours\n";
+    std::vector<double> notes;
+    for (int i = 1; i <= nb; ++i) {
+        std::string invite = "Note de l'etudiant " + std::to_string(i) + " : ";
+        notes.push_back(lireNote(invite));
     }
-    else if (choix == 2) {
-        std::cout << "Nom complet : ";
-        std::cin.ignore();
-        std::string nom;
-        std::getline(std::cin, nom);
-        std::cout << "Initiales : " << initiales(nom) << "\n";
+
+    StatsUE s = calculerStats(notes);
+
+    std::cout << "\nStatistiques - " << ue << " (" << nb << " etudiants)\n";
+    std::cout << "----------------------------------------------------------\n";
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout << "Note minimale : " << s.min << "\n";
+    std::cout << "Note maximale : " << s.max << "\n";
+    std::cout << "Moyenne : " << s.moyenne << "\n";
+    std::cout << "Ecart-type : " << s.ecartType << "\n";
+    std::cout << std::setprecision(1);
+    std::cout << "Admis : " << s.nbAdmis << " (" << s.pourcentageAdmis << " %)\n";
+
+    std::cout << "\nRepartition par mention\n";
+    std::array<int, 5> repart{};
+    for (double n : notes) {
+        if (n < 10) repart[0]++;
+        else if (n < 12) repart[1]++;
+        else if (n < 14) repart[2]++;
+        else if (n < 16) repart[3]++;
+        else repart[4]++;
     }
-    else if (choix == 3) {
-        int n = lireEntier("Nombre de notes", 1, 100);
-        std::vector<double> notes;
-        for (int i = 0; i < n; i++) {
-            std::cout << "Note " << (i + 1) << " : ";
-            double v; std::cin >> v;
-            notes.push_back(v);
-        }
-        StatsUE s = calculerStats(notes);
-        std::cout << "\nMin : " << s.min << "\n";
-        std::cout << "Max : " << s.max << "\n";
-        std::cout << "Moyenne : " << s.moyenne << "\n";
-        std::cout << "Ecart-type : " << s.ecartType << "\n";
-        std::cout << "Admis : " << s.nbAdmis << " (" << s.pourcentageAdmis << "%)\n";
-        std::cout << "Ajournes : " << s.nbAjournes << "\n";
-    }
-    else if (choix == 4) {
-        std::cout << "Note : ";
-        double note; std::cin >> note;
-        std::cout << "Mention : " << mention(note) << "\n";
+    const char* noms[5] = {"Ajourne", "Passable", "Assez bien", "Bien", "Tres bien"};
+    for (int i = 0; i < 5; ++i) {
+        std::cout << noms[i] << " " << std::string(repart[i], '*') << " (" << repart[i] << ")\n";
     }
     return 0;
 }
