@@ -6,33 +6,6 @@
 
 namespace uincampus {
 
-int lireEntier(const std::string& invite, int minVal, int maxVal) {
-    while (true) {
-        std::cout << invite;
-        std::string ligne;
-        std::getline(std::cin, ligne);
-        try {
-            int v = std::stoi(ligne);
-            if (v >= minVal && v <= maxVal) return v;
-        } catch (...) {}
-        std::cout << "Valeur invalide. Reessayez entre " << minVal << " et " << maxVal << ".\n";
-    }
-}
-
-double lireNote(const std::string& invite) {
-    while (true) {
-        std::cout << invite;
-        std::string ligne;
-        std::getline(std::cin, ligne);
-        for (char& c : ligne) if (c == ',') c = '.';
-        try {
-            double v = std::stod(ligne);
-            if (v >= 0 && v <= 20) return v;
-        } catch (...) {}
-        std::cout << "Note invalide. Entrez une note entre 0 et 20.\n";
-    }
-}
-
 std::string mention(double note) {
     if (note < 10) return "Ajourne";
     if (note < 12) return "Passable";

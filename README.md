@@ -54,3 +54,13 @@ Contraintes respectees :
 Lancer TP4 :
 cmake --build build
 ./build/uin-campus-tp4.exe
+
+## Fil rouge Chapitre 4 - Calculs et moyenne ponderee
+
+- Module calculs : somme, moyenne (surcharge), calculerStatistiques, compterValidees, arrondir
+- Module regles : estNoteValide, mentionPour, libelle
+- Module saisie : lireTexte, lireEntier, lireNote avec structs EntierLu / ReelLu
+- main : --version, moyenne ponderee + moyenne simple, ecart-type, mention
+
+Lancer fil rouge :
+./build/uin-campus.exe

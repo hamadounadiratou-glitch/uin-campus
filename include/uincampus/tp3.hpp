@@ -13,8 +13,6 @@ struct StatsUE {
     double pourcentageAdmis = 0;
 };
 
-int lireEntier(const std::string& invite, int minVal, int maxVal);
-double lireNote(const std::string& invite);
 std::string mention(double note);
 bool estJourCours(int jour);
 std::string initiales(const std::string& nomComplet);
