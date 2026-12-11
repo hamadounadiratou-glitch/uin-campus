@@ -30,3 +30,27 @@ Il affiche :
 Lancer TP3 :
 cmake --build build
 ./build/uin-campus-tp3.exe
+
+## TP4 - Carnet de notes en mode menu
+
+Programme avec menu :
+1. Ajouter une note
+2. Afficher les notes
+3. Modifier une note
+4. Supprimer une note
+5. Trier les notes (croissant / decroissant)
+6. Statistiques
+7. Appliquer un bonus
+0. Quitter
+
+Contraintes respectees :
+- tout sauf main dans namespace carnet
+- chaque option = une fonction
+- calculs sans entree-sortie (calculerStatistiques, appliquerBonus, trier)
+- tri et bonus avec lambdas
+- statistiques dans une struct + liaison structuree
+- fonctions de calcul [[nodiscard]]
+
+Lancer TP4 :
+cmake --build build
+./build/uin-campus-tp4.exe
