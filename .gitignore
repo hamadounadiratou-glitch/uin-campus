@@ -10,4 +10,5 @@ out/
 *.exe
 compile_commands.json
 .cache/
-.idea/
+.idea/tp6a/
+tp6b/

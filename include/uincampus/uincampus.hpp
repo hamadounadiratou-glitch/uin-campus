@@ -1,0 +1,7 @@
+#pragma once
+// En-tete parapluie : donne acces a toute l'interface publique.
+// Reserve aux programmes clients, jamais a l'interieur de la bibliotheque.
+#include "uincampus/calculs.hpp"
+#include "uincampus/regles.hpp"
+#include "uincampus/saisie.hpp"
+#include "uincampus/version.hpp"

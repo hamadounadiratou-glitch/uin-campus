@@ -1,12 +1,7 @@
 #pragma once
 #include <string>
-
+#include <string_view>
 namespace uincampus {
-
-inline constexpr int VERSION_MAJEUR = 0;
-inline constexpr int VERSION_MINEUR = 1;
-inline constexpr int VERSION_PATCH = 0;
-
-std::string version();
-
+[[nodiscard]] std::string_view version();
+[[nodiscard]] std::string informationsConstruction();
 }

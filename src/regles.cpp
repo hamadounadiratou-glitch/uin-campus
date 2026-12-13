@@ -2,19 +2,24 @@
 
 namespace uincampus {
 
-bool estNoteValide(double note) {
+bool estNoteValide(double note)
+{
     return note >= noteMin && note <= noteMax;
 }
 
-Mention mentionPour(double moyenne) {
-    if (moyenne < 10) return Mention::Ajourne;
-    if (moyenne < 12) return Mention::Passable;
-    if (moyenne < 14) return Mention::AssezBien;
-    if (moyenne < 16) return Mention::Bien;
-    return Mention::TresBien;
+Mention mentionPour(double moyenne)
+{
+    Mention resultat{Mention::Ajourne};
+    for (const SeuilMention& s : seuilsMentions) {
+        if (moyenne >= s.seuil) {
+            resultat = s.mention;
+        }
+    }
+    return resultat;
 }
 
-std::string libelle(Mention m) {
+std::string libelle(Mention m)
+{
     switch (m) {
         case Mention::Ajourne: return "Ajourne";
         case Mention::Passable: return "Passable";
@@ -22,7 +27,7 @@ std::string libelle(Mention m) {
         case Mention::Bien: return "Bien";
         case Mention::TresBien: return "Tres bien";
     }
-    return "";
+    return "Ajourne";
 }
 
 }

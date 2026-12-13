@@ -1,0 +1,8 @@
+#pragma once
+// Fichier genere par CMake a partir de config.hpp.in - ne pas modifier.
+#include <string_view>
+namespace uincampus::config {
+inline constexpr std::string_view nomProjet = "@PROJECT_NAME@";
+inline constexpr std::string_view version = "@PROJECT_VERSION@";
+inline constexpr std::string_view typeConstruction = "@CMAKE_BUILD_TYPE@";
+}
