@@ -1,14 +1,2 @@
-build/
-cmake-build-*/
-out/
-*.o
-*.obj
-*.a
-*.lib
-*.so
-*.dll
 *.exe
-compile_commands.json
-.cache/
-.idea/tp6a/
-tp6b/
+tp07/tp07
