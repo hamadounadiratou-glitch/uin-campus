@@ -32,4 +32,4 @@ static_assert(seuilsMentions.size() == 4);
 [[nodiscard]] Mention mentionPour(double moyenne);
 [[nodiscard]] std::string libelle(Mention m);
 
-}
+}// namaspace uincampus
