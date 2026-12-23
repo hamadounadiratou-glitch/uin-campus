@@ -7,4 +7,5 @@
 #include "uincampus/version.hpp"
 #include "uincampus/etudiant.hpp"
 #include "uincampus/note.hpp"
+#include "uincampus/promotion.hpp"
 #include "uincampus/ue.hpp"
