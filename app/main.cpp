@@ -58,10 +58,27 @@ void afficherClassement(const uincampus::Promotion& promotion) {
     std::println("\n{:=<64}", "");
     std::println("Classement - {} ({} étudiant(s))", promotion.nom(), promotion.effectif());
     std::println("{:=<64}", "");
-    int rang{1};
-    for (const uincampus::Etudiant* e : promotion.classement()) {
-        std::println("{:>3}. {:<32} {:>6.2f} {}", rang++, e->nomComplet(),
-                     uincampus::arrondir(e->moyenne(), 2), uincampus::libelle(e->mention()));
+    for (const auto& [rang, etudiant] : promotion.classement()) {
+        std::println("{:>3}. {:<32} {:>6.2f} {}", rang, etudiant->nomComplet(),
+                     uincampus::arrondir(etudiant->moyenne(), 2),
+                     uincampus::libelle(etudiant->mention()));
+    }
+}
+
+[[nodiscard]] uincampus::Matricule saisirMatricule(uincampus::Matricule::Generateur& generateur) {
+    while (true) {
+        const std::string saisie =
+            uincampus::lireTexte("  Matricule (Entrée = attribution automatique) : ");
+        if (saisie.empty()) {
+            uincampus::Matricule attribue = generateur.suivant();
+            std::println("  -> matricule attribué : {}", attribue.texte());
+            return attribue;
+        }
+        if (uincampus::Matricule::estValide(saisie)) {
+            return uincampus::Matricule{saisie};
+        }
+        std::println("  Format attendu : {}-AAAA-NNN (ex. {}-2026-001)",
+                     uincampus::Matricule::prefixe, uincampus::Matricule::prefixe);
     }
 }
 
@@ -105,12 +122,16 @@ int main(int argc, char* argv[]) {
             ues.push_back(saisirUE(i));  // temporaire : déplacé dans le vecteur
         }
 
-        // 2. Les étudiants et leurs notes
+        // 2. Le générateur de matricules, créé une fois et transmis à la saisie
+        const int annee = uincampus::lireEntier("\nAnnée d'inscription (2000 à 2100) : ", 2000, 2100);
+        uincampus::Matricule::Generateur generateur{annee};
+
+        // 3. Les étudiants et leurs notes
         const int nbEtudiants = uincampus::lireEntier("\nNombre d'étudiants (1 à 100) : ", 1, 100);
         for (int i{1}; i <= nbEtudiants; ++i) {
             std::println("\nÉtudiant {}", i);
             uincampus::Etudiant etudiant{{
-                .matricule = uincampus::lireTexteNonVide("  Matricule : "),
+                .matricule = saisirMatricule(generateur),
                 .nom       = uincampus::lireTexteNonVide("  Nom : "),
                 .prenom    = uincampus::lireTexteNonVide("  Prénom : "),
             }};
@@ -125,7 +146,7 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        // 3. Relevés individuels et classement
+        // 4. Relevés individuels et classement
         for (const uincampus::Etudiant& e : promotion.etudiants()) {
             afficherReleve(e);
         }
