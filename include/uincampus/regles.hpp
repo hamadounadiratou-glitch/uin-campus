@@ -1,7 +1,9 @@
 #pragma once
 
 #include <array>
+#include <format>
 #include <string>
+#include <string_view>
 
 namespace uincampus {
 
@@ -33,3 +35,12 @@ static_assert(seuilsMentions.size() == 4);
 [[nodiscard]] std::string libelle(Mention m);
 
 }// namaspace uincampus
+
+/// Affichage direct d'une Mention avec std::format / std::println (alignement compris).
+template <>
+struct std::formatter<uincampus::Mention> : std::formatter<std::string_view> {
+    auto format(uincampus::Mention mention, std::format_context& ctx) const
+    {
+        return std::formatter<std::string_view>::format(uincampus::libelle(mention), ctx);
+    }
+};

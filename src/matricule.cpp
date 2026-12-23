@@ -1,6 +1,7 @@
 #include "uincampus/matricule.hpp"
 
 #include <format>
+#include <ostream>
 #include <stdexcept>
 #include <utility>
 
@@ -50,6 +51,11 @@ Matricule::Matricule(std::string texte) : texte_{std::move(texte)}
             std::format("Matricule invalide : « {} » (format attendu : {}-AAAA-NNN)",
                         texte_, prefixe));
     }
+}
+
+std::ostream& operator<<(std::ostream& flux, const Matricule& m)
+{
+    return flux << m.texte_;
 }
 
 int Matricule::annee() const
