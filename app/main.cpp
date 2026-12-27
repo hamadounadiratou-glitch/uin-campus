@@ -17,7 +17,13 @@ void afficherAide() {
     std::println("Usage : uin-campus [--version|-v] [--aide|-h]");
 }
 
-void afficherReleve(const uincampus::Etudiant& etudiant) {
+/// Affiche le rôle et le nom d'un signataire, quel que soit son type de personne.
+void afficherSignataire(std::string_view role, const uincampus::Personne& personne) {
+    std::println("{:<26}{}", role, personne.nomComplet());  // attention : type statique Personne
+}
+
+void afficherReleve(const uincampus::Etudiant& etudiant, const uincampus::Enseignant& responsable,
+                    const uincampus::Administratif& agent) {
     std::println("{:=<72}", "");
     std::println("Relevé de notes - {} ({})", etudiant.nomComplet(), etudiant.matricule());
     std::println("{:=<72}", "");
@@ -40,6 +46,21 @@ void afficherReleve(const uincampus::Etudiant& etudiant) {
                      etudiant.mention());
         std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(), meilleur.note);
     }
+    std::println("{:-<72}", "");
+    afficherSignataire("Visa du responsable :", responsable);
+    afficherSignataire("Établi par :", agent);
+}
+
+[[nodiscard]] uincampus::EtatCivil saisirEtatCivil() {
+    return {
+        .nom = uincampus::lireTexteNonVide("  Nom : "),
+        .prenom = uincampus::lireTexteNonVide("  Prénom : "),
+    };
+}
+
+[[nodiscard]] uincampus::Grade saisirGrade() {
+    std::println("  1. Assistant  2. Maître-assistant  3. Maître de conférences  4. Professeur");
+    return static_cast<uincampus::Grade>(uincampus::lireEntier("  Grade (1 à 4) : ", 1, 4) - 1);
 }
 
 [[nodiscard]] uincampus::UE saisirUE(int numero) {
@@ -56,9 +77,11 @@ void afficherReleve(const uincampus::Etudiant& etudiant) {
                          static_cast<double>(coefficient)};
 }
 
-void afficherClassement(const uincampus::Promotion& promotion) {
+void afficherClassement(const uincampus::Promotion& promotion,
+                        const uincampus::Enseignant& responsable) {
     std::println("\n{:=<64}", "");
     std::println("Classement - {} ({} étudiant(s))", promotion.nom(), promotion.effectif());
+    std::println("Responsable : {} ({})", responsable.nomComplet(), responsable.grade());
     std::println("{:=<64}", "");
     for (const auto& [rang, etudiant] : promotion.classement()) {
         std::println("{:>3}. {:<32} {:>6.2f} {}", rang, etudiant->nomComplet(),
@@ -116,6 +139,17 @@ int main(int argc, char* argv[]) {
 
         uincampus::Promotion promotion{uincampus::lireTexteNonVide("Nom de la promotion : ")};
 
+        std::println("\nResponsable pédagogique");
+        uincampus::EtatCivil etatCivilResponsable = saisirEtatCivil();
+        const uincampus::Grade grade = saisirGrade();
+        const uincampus::Enseignant responsable{
+            std::move(etatCivilResponsable), grade,
+            uincampus::lireTexteNonVide("  Spécialité : ")};
+
+        std::println("\nAgent de scolarité");
+        const uincampus::Administratif agent{
+            saisirEtatCivil(), "Scolarité", uincampus::lireTexteNonVide("  Fonction : ")};
+
         // 1. Les UE du semestre, saisies une seule fois
         const int nbUE = uincampus::lireEntier("Nombre d'UE du semestre (1 à 30) : ", 1, 30);
         std::vector<uincampus::UE> ues;
@@ -150,9 +184,9 @@ int main(int argc, char* argv[]) {
 
         // 4. Relevés individuels et classement
         for (const uincampus::Etudiant& e : promotion.etudiants()) {
-            afficherReleve(e);
+            afficherReleve(e, responsable, agent);
         }
-        afficherClassement(promotion);
+        afficherClassement(promotion, responsable);
 
     } catch (const std::exception& e) {
         std::println(stderr, "Erreur : {}", e.what());
