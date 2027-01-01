@@ -13,4 +13,5 @@
 #include "uincampus/note.hpp"
 #include "uincampus/personne.hpp"
 #include "uincampus/promotion.hpp"
+#include "uincampus/semestre.hpp"
 #include "uincampus/ue.hpp"

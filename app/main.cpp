@@ -35,7 +35,7 @@ void afficherReleve(const uincampus::Etudiant& etudiant, const uincampus::Enseig
 
     for (const auto& [ue, note] : etudiant.resultats()) {
         std::println("{:<8} {:<30} {:>5} {:>8} {:>6.2f} {}",
-                     ue.code(), ue.intitule(), ue.coefficient(), ue.credits(),
+                     ue->code(), ue->intitule(), ue->coefficient(), ue->credits(),
                      note, note.estValidante() ? "Validée" : "Non validée");
     }
 
@@ -46,7 +46,7 @@ void afficherReleve(const uincampus::Etudiant& etudiant, const uincampus::Enseig
                      uincampus::arrondir(etudiant.moyenne(), 2),
                      etudiant.creditsObtenus(), etudiant.creditsInscrits(),
                      etudiant.mention());
-        std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue.code(), meilleur.note);
+        std::println("Meilleur résultat : {} ({:.2f})", meilleur.ue->code(), meilleur.note);
     }
     std::println("{:-<72}", "");
     afficherSignataire("Visa du responsable :", responsable);
@@ -65,6 +65,8 @@ void afficherReleve(const uincampus::Etudiant& etudiant, const uincampus::Enseig
     return static_cast<uincampus::Grade>(uincampus::lireEntier("  Grade (1 à 4) : ", 1, 4) - 1);
 }
 
+[[nodiscard]] std::unique_ptr<uincampus::ModeEvaluation> saisirModeEvaluation();  // définie plus bas
+
 [[nodiscard]] uincampus::UE saisirUE(int numero) {
     std::println("\nUE {}", numero);
     std::string code = uincampus::lireTexteNonVide("  Code : ");
@@ -72,11 +74,10 @@ void afficherReleve(const uincampus::Etudiant& etudiant, const uincampus::Enseig
     const int credits = uincampus::lireEntier("  Crédits (1 à 30) : ", 1, 30);
     const int coefficient =
         uincampus::lireEntier("  Coefficient (1 à 10, 0 = égal aux crédits) : ", 0, 10);
-    if (coefficient == 0) {
-        return uincampus::UE{std::move(code), std::move(intitule), credits};
-    }
+    auto evaluation = saisirModeEvaluation();  // unique_ptr<ModeEvaluation>
     return uincampus::UE{std::move(code), std::move(intitule), credits,
-                         static_cast<double>(coefficient)};
+                         static_cast<double>(coefficient == 0 ? credits : coefficient),
+                         std::move(evaluation)};  // unique_ptr -> shared_ptr<const ModeEvaluation>
 }
 
 void afficherClassement(const uincampus::Promotion& promotion,
@@ -109,12 +110,6 @@ void afficherClassement(const uincampus::Promotion& promotion,
     }
 }
 
-/// Une UE du programme et son mode d'évaluation (possède un mode de type quelconque).
-struct UEPlanifiee {
-    uincampus::UE ue;
-    std::unique_ptr<uincampus::ModeEvaluation> evaluation;
-};
-
 [[nodiscard]] std::unique_ptr<uincampus::ModeEvaluation> saisirModeEvaluation() {
     std::println("  Mode d'évaluation : 1. Examen seul  2. Contrôle continu + examen  3. Moyenne de devoirs");
     switch (uincampus::lireEntier("  Choix (1 à 3) : ", 1, 3)) {
@@ -132,15 +127,15 @@ struct UEPlanifiee {
     }
 }
 
-[[nodiscard]] uincampus::Note saisirNoteFinale(const UEPlanifiee& planifiee) {
-    const auto& [ue, evaluation] = planifiee;
+[[nodiscard]] uincampus::Note saisirNoteFinale(const uincampus::UE& ue) {
+    const uincampus::ModeEvaluation& evaluation = ue.evaluation();
     std::vector<uincampus::Note> epreuves;
-    epreuves.reserve(evaluation->nombreEpreuves());
-    for (std::size_t k{0}; k < evaluation->nombreEpreuves(); ++k) {
+    epreuves.reserve(evaluation.nombreEpreuves());
+    for (std::size_t k{0}; k < evaluation.nombreEpreuves(); ++k) {
         epreuves.emplace_back(uincampus::lireNote(
-            std::format("     {} - {} : ", ue.code(), evaluation->libelleEpreuve(k))));
+            std::format("     {} - {} : ", ue.code(), evaluation.libelleEpreuve(k))));
     }
-    return evaluation->noteFinale(epreuves);  // liaison dynamique : le calcul du bon mode
+    return ue.noteFinale(epreuves);  // loi de Déméter : l'UE délègue à son mode
 }
 
 void afficherAnnuaire(std::span<const uincampus::Personne* const> personnes) {
@@ -195,16 +190,20 @@ int main(int argc, char* argv[]) {
         const uincampus::Administratif agent{
             saisirEtatCivil(), "Scolarité", uincampus::lireTexteNonVide("  Fonction : ")};
 
-        // 1. Programme du semestre : UE et modes d'évaluation
-        const int nbUE = uincampus::lireEntier("Nombre d'UE du semestre (1 à 30) : ", 1, 30);
-        std::vector<UEPlanifiee> programme;
-        programme.reserve(static_cast<std::size_t>(nbUE));
+        // 1. Programme du semestre : les UE sont partagées par le semestre et les résultats
+        uincampus::Semestre semestre{uincampus::lireTexteNonVide("Semestre (ex. B2 Informatique - S3) : ")};
+        const int nbUE = uincampus::lireEntier("Nombre d'UE (1 à 30) : ", 1, 30);
         for (int i{1}; i <= nbUE; ++i) {
-            programme.push_back(UEPlanifiee{saisirUE(i), saisirModeEvaluation()});
+            try {
+                semestre.ajouterUE(saisirUE(i));
+            } catch (const std::invalid_argument& e) {
+                std::println(stderr, "  {} - UE ignorée", e.what());
+            }
         }
-        std::println("\nProgramme du semestre :");
-        for (const auto& [ue, evaluation] : programme) {
-            std::println("  {:<8} {:<30} {}", ue.code(), ue.intitule(), evaluation->description());
+        std::println("\nProgramme - {} ({} crédits)", semestre.libelle(), semestre.totalCredits());
+        for (const auto& ue : semestre.ues()) {
+            std::println("  {:<8} {:<30} {:>2} cr. {}", ue->code(), ue->intitule(), ue->credits(),
+                         ue->evaluation().description());
         }
 
         // 2. Le générateur de matricules, créé une fois et transmis à la saisie
@@ -220,8 +219,8 @@ int main(int argc, char* argv[]) {
                 .nom       = uincampus::lireTexteNonVide("  Nom : "),
                 .prenom    = uincampus::lireTexteNonVide("  Prénom : "),
             }};
-            for (const UEPlanifiee& planifiee : programme) {
-                etudiant.enregistrerResultat(planifiee.ue, saisirNoteFinale(planifiee));
+            for (const auto& ue : semestre.ues()) {
+                etudiant.enregistrerResultat(ue, saisirNoteFinale(*ue));  // l'UE est partagée
             }
             try {
                 promotion.inscrire(std::move(etudiant));  // transfert dans la promotion
